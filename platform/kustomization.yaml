@@ -1,0 +1,8 @@
+# Cluster-wide building blocks (namespaces with Pod Security, developer RBAC).
+# No namespace: field here, because every file sets its own namespaces.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespaces.yaml
+  - rbac-developer.yaml

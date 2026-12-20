@@ -1,0 +1,30 @@
+# Helm values for the podinfo chart, rendered once into podinfo.yaml (see README).
+# Same hardening as Day 1. Replicas, UI message and image tag differ per
+# environment, so they live in the overlays, not here.
+
+# Our own registry (CI pushes here). The chart's default tag 7.0.0 does not
+# exist in this registry; every overlay replaces it with a CI commit SHA.
+image:
+  repository: europe-west3-docker.pkg.dev/k8s-lab-kazi-1215/lab-images/podinfo
+
+# Pod-level: required by Pod Security "restricted"
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 100
+  runAsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+
+# Container-level hardening
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi
