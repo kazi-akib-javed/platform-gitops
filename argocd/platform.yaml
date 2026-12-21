@@ -1,0 +1,22 @@
+# Namespaces (Pod Security "restricted") and developer RBAC from platform/.
+# Every file there sets its own namespace; destination.namespace is only the
+# default and must be one the project allows.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  project: lab
+  source:
+    repoURL: https://github.com/kazi-akib-javed/platform-gitops.git
+    targetRevision: main
+    path: platform
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: staging
+  syncPolicy:
+    # Self-heal yes, prune no: removing a Namespace from Git must never
+    # delete prod and everything in it automatically.
+    automated:
+      selfHeal: true

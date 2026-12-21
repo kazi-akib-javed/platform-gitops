@@ -1,0 +1,49 @@
+# One Argo CD Application per folder in apps/podinfo/overlays/
+# (today: podinfo-staging and podinfo-prod).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: podinfo
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/kazi-akib-javed/platform-gitops.git
+        revision: main
+        directories:
+          - path: apps/podinfo/overlays/*
+  template:
+    metadata:
+      name: 'podinfo-{{ .path.basename }}'
+    spec:
+      project: lab
+      source:
+        repoURL: https://github.com/kazi-akib-javed/platform-gitops.git
+        targetRevision: main
+        path: '{{ .path.path }}'
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: '{{ .path.basename }}'
+  # Applied on top of the template for every environment.
+  # The env label is always set, so the patch is never empty
+  # (an empty patch would wipe fields of the template).
+  # Only staging gets automated sync with self-heal; prod stays manual.
+  templatePatch: |
+    metadata:
+      labels:
+        env: '{{ .path.basename }}'
+    {{- if eq .path.basename "staging" }}
+    spec:
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        retry:
+          limit: 5
+          backoff:
+            duration: 10s
+            factor: 2
+            maxDuration: 3m
+    {{- end }}

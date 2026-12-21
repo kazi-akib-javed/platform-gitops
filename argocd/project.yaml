@@ -1,0 +1,25 @@
+# Argo CD project for the own lab (least privilege):
+# - only this Git repo may be used as a source
+# - apps may deploy only into the staging and prod namespaces of this cluster
+# - the only cluster-wide objects allowed are the two Namespaces
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: lab
+  namespace: argocd
+spec:
+  description: Own lab - platform-gitops repo, staging and prod only
+  sourceRepos:
+    - https://github.com/kazi-akib-javed/platform-gitops.git
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: staging
+    - server: https://kubernetes.default.svc
+      namespace: prod
+  clusterResourceWhitelist:
+    - group: ""
+      kind: Namespace
+      name: staging
+    - group: ""
+      kind: Namespace
+      name: prod
