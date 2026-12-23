@@ -28,4 +28,4 @@ patches:
                   value: "staging"
 images:
 - name: europe-west3-docker.pkg.dev/k8s-lab-kazi-1215/lab-images/podinfo
-  newTag: f8b8f74d7a668245d4c3e7b918634631e99a513d
+  newTag: 5b0d8775ad7d62d98bdbca9b1d71a71a1be90e79
