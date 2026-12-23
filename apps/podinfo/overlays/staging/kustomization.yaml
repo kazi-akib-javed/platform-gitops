@@ -7,6 +7,7 @@ namespace: staging
 
 resources:
 - ../../base
+- external-secret.yaml
 
 replicas:
 - count: 2
@@ -26,6 +27,7 @@ patches:
               env:
                 - name: PODINFO_UI_MESSAGE
                   value: "staging"
+- path: patch-secret-volume.yaml
 images:
 - name: europe-west3-docker.pkg.dev/k8s-lab-kazi-1215/lab-images/podinfo
   newTag: 5b0d8775ad7d62d98bdbca9b1d71a71a1be90e79
