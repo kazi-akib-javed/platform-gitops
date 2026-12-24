@@ -1,0 +1,14 @@
+# Tells Prometheus to scrape every podinfo pod behind the Service.
+# No namespaceSelector: it only looks in its own namespace.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: podinfo
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: podinfo
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
