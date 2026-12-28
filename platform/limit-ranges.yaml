@@ -1,0 +1,23 @@
+# Drill 2 (own lab): a 10Mi memory limit made podinfo crash loop.
+# Containers asking for less than 16Mi memory are now rejected at creation.
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: min-memory
+  namespace: staging
+spec:
+  limits:
+    - type: Container
+      min:
+        memory: 16Mi
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: min-memory
+  namespace: prod
+spec:
+  limits:
+    - type: Container
+      min:
+        memory: 16Mi

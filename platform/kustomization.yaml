@@ -6,3 +6,4 @@ kind: Kustomization
 resources:
   - namespaces.yaml
   - rbac-developer.yaml
+  - limit-ranges.yaml
