@@ -12,6 +12,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 0
+      ttlSecondsAfterFinished: 300 # old failed jobs must not keep alerting
       activeDeadlineSeconds: 45
       template:
         metadata:
