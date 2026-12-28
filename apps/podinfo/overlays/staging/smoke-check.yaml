@@ -1,0 +1,42 @@
+# Drill 3 (own lab): calls podinfo every minute the way a real client does,
+# through DNS, the Service and the NetworkPolicies.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: podinfo-smoke
+spec:
+  schedule: "* * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: 45
+      template:
+        metadata:
+          labels:
+            access: podinfo
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 100
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: curl
+              image: curlimages/curl:latest
+              command: ["curl", "-fsS", "-m", "5", "-o", "/dev/null", "http://podinfo:9898/"]
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 10m
+                  memory: 16Mi
+                limits:
+                  memory: 32Mi
